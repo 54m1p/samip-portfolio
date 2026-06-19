@@ -14,6 +14,8 @@ const galleryPhotos = [
   { id: 8, src: "/gallery/photo8.jpg", title: "Singing Bowl Workshop", tag: "Therapy" },
   { id: 9, src: "/gallery/photo9.jpg", title: "Shivapuri Peak Woods", tag: "Hiking" },
   { id: 10, src: "/gallery/photo10.jpg", title: "Digital Craft Workspace", tag: "Systems" },
+  { id: 11, src: "/gallery/photo11.jpg", title: "Mountain Sunrise", tag: "Nature" },
+  { id: 12, src: "/gallery/photo12.jpg", title: "Mountain Sunrise", tag: "Nature" },
 ];
 
 export default function PhotoGallery() {
