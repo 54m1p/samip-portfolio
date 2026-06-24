@@ -1,48 +1,141 @@
 "use client";
-import { useState } from "react";
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Send, Mail, User, MessageSquare, CheckCircle, AlertCircle } from "lucide-react";
 
-export default function ContactForm() {
-  const [status, setStatus] = useState("");
+export default function Contact() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("sending");
+    setIsSubmitting(true);
+    setSubmitStatus("idle");
+
     const formData = new FormData(e.currentTarget);
     
-    const res = await fetch("/api/contact", {
-      method: "POST",
-      body: JSON.stringify(Object.fromEntries(formData)),
-      headers: { "Content-Type": "application/json" },
-    });
+    // 🔑 Web3Forms Free Access Key
+    // This securely routes form data to queries@samipneupane.com.np
+    formData.append("access_key", "46cfa3f4-db9e-4e2e-bb91-c1e0996f8be5");
 
-    if (res.ok) {
-      setStatus("success");
-      (e.target as HTMLFormElement).reset();
-    } else {
-      setStatus("error");
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSubmitStatus("success");
+        (e.target as HTMLFormElement).reset();
+      } else {
+        setSubmitStatus("error");
+      }
+    } catch (error) {
+      setSubmitStatus("error");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <section className="py-24 px-6 max-w-xl mx-auto bg-background text-warmText">
-      <h2 className="text-3xl font-light tracking-wide mb-8 text-center">Begin a Conversation</h2>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label className="block text-xs uppercase tracking-widest text-mutedText mb-2">Your Name</label>
-          <input required type="text" name="name" className="w-full bg-surface border-b border-stone-800 focus:border-amberAccent outline-none py-3 px-2 text-warmText transition-colors duration-300" />
-        </div>
-        <div>
-          <label className="block text-xs uppercase tracking-widest text-mutedText mb-2">Email Address</label>
-          <input required type="email" name="email" className="w-full bg-surface border-b border-stone-800 focus:border-amberAccent outline-none py-3 px-2 text-warmText transition-colors duration-300" />
-        </div>
-        <div>
-          <label className="block text-xs uppercase tracking-widest text-mutedText mb-2">Your Query/ Message</label>
-          <textarea required name="message" rows={4} className="w-full bg-surface border-b border-stone-800 focus:border-amberAccent outline-none py-3 px-2 text-warmText transition-colors duration-300 resize-none" />
-        </div>
-        <button type="submit" className="w-full py-4 border border-amberAccent/40 hover:border-amberAccent bg-surface/50 text-amberAccent text-sm uppercase tracking-widest transition-all duration-300">
-          {status === "sending" ? "Sending..." : status === "success" ? "Message Sent Smoothly" : "Send Message"}
-        </button>
-      </form>
+    <section className="py-24 px-6 max-w-4xl mx-auto border-t border-stone-900/60 text-warmText">
+      <div className="text-center mb-16">
+        <span className="text-sm uppercase tracking-[0.25em] text-amberAccent font-medium block mb-2">
+          Get In Touch
+        </span>
+        <h2 className="text-3xl md:text-4xl font-heading font-normal tracking-wide">
+          Let's Collaborate
+        </h2>
+      </div>
+
+      <div className="bg-surface/20 border border-stone-800/40 rounded-2xl p-8 md:p-12 backdrop-blur-sm shadow-xl">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          
+          {/* Name Field */}
+          <div>
+            <label className="block text-xs font-mono uppercase tracking-wider text-mutedText mb-2 flex items-center gap-2">
+              <User className="w-3.5 h-3.5 text-amberAccent" /> Your Name
+            </label>
+            <input
+              type="text"
+              name="name"
+              required
+              placeholder="John Doe"
+              className="w-full bg-background/50 border border-stone-800 rounded-xl px-4 py-3 text-warmText placeholder-stone-600 focus:outline-none focus:border-amberAccent/50 transition-colors duration-300"
+            />
+          </div>
+
+          {/* Email Field */}
+          <div>
+            <label className="block text-xs font-mono uppercase tracking-wider text-mutedText mb-2 flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-amberAccent" /> Email Address
+            </label>
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="john@example.com"
+              className="w-full bg-background/50 border border-stone-800 rounded-xl px-4 py-3 text-warmText placeholder-stone-600 focus:outline-none focus:border-amberAccent/50 transition-colors duration-300"
+            />
+          </div>
+
+          {/* Message Field */}
+          <div>
+            <label className="block text-xs font-mono uppercase tracking-wider text-mutedText mb-2 flex items-center gap-2">
+              <MessageSquare className="w-3.5 h-3.5 text-amberAccent" /> Message
+            </label>
+            <textarea
+              name="message"
+              required
+              rows={5}
+              placeholder="Tell me about your project..."
+              className="w-full bg-background/50 border border-stone-800 rounded-xl px-4 py-3 text-warmText placeholder-stone-600 focus:outline-none focus:border-amberAccent/50 transition-colors duration-300 resize-none"
+            />
+          </div>
+
+          {/* Submit Action Button */}
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full md:w-auto px-8 py-3 rounded-xl bg-amberAccent/10 border border-amberAccent/30 text-amberAccent hover:bg-amberAccent hover:text-background font-medium tracking-wide transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            >
+              {isSubmitting ? (
+                "Sending Message..."
+              ) : (
+                <>
+                  Send Message <Send className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+
+        {/* Dynamic Status Notifications */}
+        {submitStatus === "success" && (
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-6 p-4 rounded-xl bg-emerald-950/30 border border-emerald-900/50 text-emerald-400 flex items-center gap-3 text-sm"
+          >
+            <CheckCircle className="w-5 h-5 flex-shrink-0" />
+            <span>Thank you! Your message has been sent successfully. I'll get back to you shortly.</span>
+          </motion.div>
+        )}
+
+        {submitStatus === "error" && (
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-6 p-4 rounded-xl bg-rose-950/30 border border-rose-900/50 text-rose-400 flex items-center gap-3 text-sm"
+          >
+            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <span>Something went wrong. Please check your connection or try sending again later.</span>
+          </motion.div>
+        )}
+      </div>
     </section>
   );
 }
