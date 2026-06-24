@@ -16,7 +16,8 @@ export default function Contact() {
     
     // 🔑 Web3Forms Free Access Key
     // This securely routes form data to queries@samipneupane.com.np
-    formData.append("access_key", "46cfa3f4-db9e-4e2e-bb91-c1e0996f8be5");
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+    formData.append("access_key", accessKey || "");
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
